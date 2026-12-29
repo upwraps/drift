@@ -61,11 +61,8 @@ extension AppModel {
     }
 
     func refreshLocalDevVPNAvailability() {
-        guard let url = localDevVPNEnableURL() else {
-            isLocalDevVPNInstalled = false
-            return
-        }
-        isLocalDevVPNInstalled = UIApplication.shared.canOpenURL(url)
+        // The tunnel is now WireGuard plus the built-in proxy; nothing to detect.
+        isLocalDevVPNInstalled = true
     }
 
     private func refreshSideStoreAvailability() {

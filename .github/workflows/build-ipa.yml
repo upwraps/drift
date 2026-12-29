@@ -54,6 +54,9 @@ jobs:
       - name: Fetch location-enabled idevice binary
         run: bash scripts/fetch-idevice.sh
 
+      - name: Build em_proxy
+        run: bash scripts/fetch-emproxy.sh
+
       - name: Verify location-simulation symbols
         run: |
           LC_ALL=C grep -a -q '_location_simulation_new' Vendor/idevice/libidevice_ffi.a

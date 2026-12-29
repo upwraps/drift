@@ -243,7 +243,9 @@ extension AppModel {
                         "path": CellularPathMonitor.shared.diagnosticSummary
                     ]
                 )
-                if !didOpen {
+                if didOpen {
+                    localDevVPNDidReturn()
+                } else {
                     if isLocalDevVPNInstalled {
                         failCellularLaunch(
                             "LocalDevVPN could not be opened. Update it in the App Store and try again.",
@@ -268,17 +270,8 @@ extension AppModel {
     }
 
     private func openLocalDevVPN() async -> Bool {
-        guard let url = localDevVPNEnableURL(),
-              UIApplication.shared.canOpenURL(url) else {
-            isLocalDevVPNInstalled = false
-            return false
-        }
-
-        return await withCheckedContinuation { continuation in
-            UIApplication.shared.open(url) { didOpen in
-                continuation.resume(returning: didOpen)
-            }
-        }
+        // The user switches WireGuard on themselves; we only start the proxy.
+        LoopbackProxy.start()
     }
 
 

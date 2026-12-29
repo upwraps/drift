@@ -38,8 +38,8 @@ targets:
         SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: NO
         CLANG_ENABLE_MODULES: YES
         HEADER_SEARCH_PATHS: "$(inherited) $(PROJECT_DIR)/Vendor/idevice"
-        LIBRARY_SEARCH_PATHS: "$(inherited) $(PROJECT_DIR)/Vendor/idevice"
-        OTHER_LDFLAGS: "$(inherited) -lidevice_ffi"
+        LIBRARY_SEARCH_PATHS: "$(inherited) $(PROJECT_DIR)/Vendor/idevice $(PROJECT_DIR)/Vendor/emproxy"
+        OTHER_LDFLAGS: "$(inherited) -lidevice_ffi -lem_proxy"
         SWIFT_INCLUDE_PATHS: "$(inherited) $(PROJECT_DIR)/Vendor/idevice"
     scheme:
       gatherCoverageData: false

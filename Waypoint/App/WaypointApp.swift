@@ -5,6 +5,10 @@ struct WaypointApp: App {
     @Environment(\.scenePhase) private var scenePhase
     @StateObject private var model = AppModel()
 
+    init() {
+        LoopbackProxy.start()
+    }
+
     var body: some Scene {
         WindowGroup {
             RootView()
