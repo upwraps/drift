@@ -1,0 +1,132 @@
+diff --git a/.github/workflows/build-ipa.yml b/.github/workflows/build-ipa.yml
+index e103746..c80c062 100644
+--- a/.github/workflows/build-ipa.yml
++++ b/.github/workflows/build-ipa.yml
+@@ -54,6 +54,9 @@ jobs:
+       - name: Fetch location-enabled idevice binary
+         run: bash scripts/fetch-idevice.sh
+ 
++      - name: Build em_proxy
++        run: bash scripts/fetch-emproxy.sh
++
+       - name: Verify location-simulation symbols
+         run: |
+           LC_ALL=C grep -a -q '_location_simulation_new' Vendor/idevice/libidevice_ffi.a
+diff --git a/Waypoint/App/AppModel+GuidedLaunch.swift b/Waypoint/App/AppModel+GuidedLaunch.swift
+index d97a8b6..253b141 100644
+--- a/Waypoint/App/AppModel+GuidedLaunch.swift
++++ b/Waypoint/App/AppModel+GuidedLaunch.swift
+@@ -243,7 +243,9 @@ extension AppModel {
+                         "path": CellularPathMonitor.shared.diagnosticSummary
+                     ]
+                 )
+-                if !didOpen {
++                if didOpen {
++                    localDevVPNDidReturn()
++                } else {
+                     if isLocalDevVPNInstalled {
+                         failCellularLaunch(
+                             "LocalDevVPN could not be opened. Update it in the App Store and try again.",
+@@ -268,17 +270,8 @@ extension AppModel {
+     }
+ 
+     private func openLocalDevVPN() async -> Bool {
+-        guard let url = localDevVPNEnableURL(),
+-              UIApplication.shared.canOpenURL(url) else {
+-            isLocalDevVPNInstalled = false
+-            return false
+-        }
+-
+-        return await withCheckedContinuation { continuation in
+-            UIApplication.shared.open(url) { didOpen in
+-                continuation.resume(returning: didOpen)
+-            }
+-        }
++        // The user switches WireGuard on themselves; we only start the proxy.
++        LoopbackProxy.start()
+     }
+ 
+ 
+diff --git a/Waypoint/App/AppModel+Lifecycle.swift b/Waypoint/App/AppModel+Lifecycle.swift
+index 269c7d6..ceeda6d 100644
+--- a/Waypoint/App/AppModel+Lifecycle.swift
++++ b/Waypoint/App/AppModel+Lifecycle.swift
+@@ -61,11 +61,8 @@ extension AppModel {
+     }
+ 
+     func refreshLocalDevVPNAvailability() {
+-        guard let url = localDevVPNEnableURL() else {
+-            isLocalDevVPNInstalled = false
+-            return
+-        }
+-        isLocalDevVPNInstalled = UIApplication.shared.canOpenURL(url)
++        // The tunnel is now WireGuard plus the built-in proxy; nothing to detect.
++        isLocalDevVPNInstalled = true
+     }
+ 
+     private func refreshSideStoreAvailability() {
+diff --git a/Waypoint/App/WaypointApp.swift b/Waypoint/App/WaypointApp.swift
+index 0080d1e..f5ec6ac 100644
+--- a/Waypoint/App/WaypointApp.swift
++++ b/Waypoint/App/WaypointApp.swift
+@@ -5,6 +5,10 @@ struct WaypointApp: App {
+     @Environment(\.scenePhase) private var scenePhase
+     @StateObject private var model = AppModel()
+ 
++    init() {
++        LoopbackProxy.start()
++    }
++
+     var body: some Scene {
+         WindowGroup {
+             RootView()
+diff --git a/Waypoint/Services/LoopbackProxy.swift b/Waypoint/Services/LoopbackProxy.swift
+new file mode 100644
+index 0000000..a62ddee
+--- /dev/null
++++ b/Waypoint/Services/LoopbackProxy.swift
+@@ -0,0 +1,14 @@
++import Foundation
++
++@_silgen_name("start_emotional_damage")
++private func startEMProxy(_ address: UnsafePointer<CChar>) -> Int32
++
++/// Local WireGuard endpoint that reflects packets back to this iPhone.
++enum LoopbackProxy {
++    @discardableResult
++    static func start() -> Bool {
++        let code = "127.0.0.1:51820".withCString { startEMProxy($0) }
++        DiagnosticsLog.shared.record("proxy", "start", metadata: ["code": String(code)])
++        return code == 0
++    }
++}
+diff --git a/project.yml b/project.yml
+index 837f935..8d21332 100644
+--- a/project.yml
++++ b/project.yml
+@@ -38,8 +38,8 @@ targets:
+         SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: NO
+         CLANG_ENABLE_MODULES: YES
+         HEADER_SEARCH_PATHS: "$(inherited) $(PROJECT_DIR)/Vendor/idevice"
+-        LIBRARY_SEARCH_PATHS: "$(inherited) $(PROJECT_DIR)/Vendor/idevice"
+-        OTHER_LDFLAGS: "$(inherited) -lidevice_ffi"
++        LIBRARY_SEARCH_PATHS: "$(inherited) $(PROJECT_DIR)/Vendor/idevice $(PROJECT_DIR)/Vendor/emproxy"
++        OTHER_LDFLAGS: "$(inherited) -lidevice_ffi -lem_proxy"
+         SWIFT_INCLUDE_PATHS: "$(inherited) $(PROJECT_DIR)/Vendor/idevice"
+     scheme:
+       gatherCoverageData: false
+diff --git a/scripts/fetch-emproxy.sh b/scripts/fetch-emproxy.sh
+new file mode 100644
+index 0000000..e7b2a72
+--- /dev/null
++++ b/scripts/fetch-emproxy.sh
+@@ -0,0 +1,9 @@
++#!/usr/bin/env bash
++set -euo pipefail
++root="$(cd "$(dirname "$0")/.." && pwd)"
++tmp="$(mktemp -d)"
++git clone https://github.com/SideStore/em_proxy "$tmp"
++git -C "$tmp" checkout 6e117e140ca7cff4ff106bdefa18147552a0e592
++cargo build --release --locked --target aarch64-apple-ios --manifest-path "$tmp/Cargo.toml"
++mkdir -p "$root/Vendor/emproxy"
++cp "$tmp/target/aarch64-apple-ios/release/libem_proxy.a" "$root/Vendor/emproxy/"
