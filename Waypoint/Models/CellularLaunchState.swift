@@ -2,11 +2,11 @@ import Foundation
 
 enum CellularLaunchState: Equatable {
     case idle
-    case needsLocalDevVPN
+    case needsWireGuard
     case needsPairing
     case cachingSupportFiles(String)
-    case openingLocalDevVPN
-    case settlingLocalDevVPN
+    case startingTunnel
+    case settlingTunnel
     case waitingForAirplaneMode
     case preparingDevice
     case startingSpoof
@@ -16,8 +16,8 @@ enum CellularLaunchState: Equatable {
 
     var canCancelSafely: Bool {
         switch self {
-        case .needsLocalDevVPN, .needsPairing, .cachingSupportFiles, .openingLocalDevVPN,
-             .settlingLocalDevVPN, .waitingForAirplaneMode, .preparingDevice:
+        case .needsWireGuard, .needsPairing, .cachingSupportFiles, .startingTunnel,
+             .settlingTunnel, .waitingForAirplaneMode, .preparingDevice:
             return true
         case .idle, .startingSpoof, .handoff, .succeeded, .failed:
             return false

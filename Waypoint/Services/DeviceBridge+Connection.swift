@@ -32,11 +32,11 @@ extension DeviceBridge {
         address.sin_family = sa_family_t(AF_INET)
         address.sin_port = in_port_t(Self.remotePairingPort).bigEndian
 
-        let parsed = Self.localDevVPNAddress.withCString {
+        let parsed = Self.tunnelDeviceAddress.withCString {
             inet_pton(AF_INET, $0, &address.sin_addr)
         }
         guard parsed == 1 else {
-            throw DeviceBridgeError.message("The LocalDevVPN loopback address is invalid.")
+            throw DeviceBridgeError.message("The WireGuard tunnel address is invalid.")
         }
 
         var pairingHandle: OpaquePointer?
@@ -68,7 +68,7 @@ extension DeviceBridge {
             "bridge",
             "tunnel_open started",
             metadata: [
-                "address": Self.localDevVPNAddress,
+                "address": Self.tunnelDeviceAddress,
                 "port": String(Self.remotePairingPort)
             ]
         )
@@ -92,7 +92,7 @@ extension DeviceBridge {
         do {
             try consume(
                 tunnelError,
-                fallback: "No connection through LocalDevVPN. Is LocalDevVPN on and Wi-Fi connected?"
+                fallback: "No connection through WireGuard. Is the Drift tunnel on in the WireGuard app?"
             )
             guard adapter != nil, handshake != nil else {
                 throw DeviceBridgeError.message("The developer tunnel opened without valid connection handles.")

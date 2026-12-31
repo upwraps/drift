@@ -14,7 +14,7 @@ final class AppModel: ObservableObject {
     @Published var simulationEvent: SimulationEvent?
     @Published var cellularHandoffState: CellularHandoffState = .idle
     @Published var cellularLaunchState: CellularLaunchState = .idle
-    @Published var isLocalDevVPNInstalled = false
+    @Published var isWireGuardTunnelActive = false
     @Published var isSideStoreAvailable = false
     @Published var disconnectAlertsEnabled = false
     @Published var disconnectAlertsDenied = false
@@ -49,7 +49,7 @@ final class AppModel: ObservableObject {
     var simulationSessionID: UUID?
     var isStoppingSimulation = false
     var isApplicationActive = true
-    var didLeaveForLocalDevVPN = false
+    var wireGuardConfirmedByUser = false
     var pendingLaunchRoute: GuidedLaunchRoute?
     var disconnectAlertsPreference = false
     var hasStoredDisconnectAlertsPreference = false
@@ -149,7 +149,8 @@ final class AppModel: ObservableObject {
     func invalidateConnectionReadiness() {
         tunnelState = .required
         developerImageState = .required
-        preparationMessage = "Reconnect LocalDevVPN"
+        preparationMessage = "Turn the Drift tunnel back on in WireGuard"
+        wireGuardConfirmedByUser = false
     }
 }
 

@@ -28,14 +28,14 @@ extension AppModel {
         beginGuidedLaunch(at: coordinate, route: route)
     }
 
-    func continueGuidedLaunchAfterLocalDevVPNIfNeeded() {
+    func continueGuidedLaunchAfterWireGuardIfNeeded() {
         guard let operationID = cellularLaunchOperationID,
-              case .needsLocalDevVPN = cellularLaunchState else {
+              case .needsWireGuard = cellularLaunchState else {
             return
         }
 
-        refreshLocalDevVPNAvailability()
-        guard isLocalDevVPNInstalled else { return }
+        refreshWireGuardTunnelState()
+        guard isWireGuardTunnelActive else { return }
 
         if PairingFileStore.exists {
             startCellularPreflight(operationID: operationID)
@@ -54,7 +54,7 @@ extension AppModel {
         }
 
         let operationID = UUID()
-        refreshLocalDevVPNAvailability()
+        refreshWireGuardTunnelState()
         cellularLaunchOperationID = operationID
         pendingCellularCoordinate = coordinate
         pendingLaunchRoute = route
@@ -69,8 +69,8 @@ extension AppModel {
                 "path": CellularPathMonitor.shared.diagnosticSummary
             ]
         )
-        if !isLocalDevVPNInstalled {
-            cellularLaunchState = .needsLocalDevVPN
+        if !isWireGuardTunnelActive {
+            cellularLaunchState = .needsWireGuard
         } else {
             cellularLaunchState = PairingFileStore.exists
                 ? .cachingSupportFiles("Checking one-time files …")
@@ -78,10 +78,9 @@ extension AppModel {
         }
         isCellularStartPresented = true
         isSetupPresented = false
-        didLeaveForLocalDevVPN = false
         _ = CellularPathMonitor.shared
 
-        if isLocalDevVPNInstalled, PairingFileStore.exists {
+        if isWireGuardTunnelActive, PairingFileStore.exists {
             startCellularPreflight(operationID: operationID)
         }
     }
@@ -111,7 +110,6 @@ extension AppModel {
             pendingLaunchRoute = nil
             cellularLaunchState = .idle
             isCellularStartPresented = false
-            didLeaveForLocalDevVPN = false
             cellularLaunchTask = Task { [weak self] in
                 guard let self else { return }
                 await bridge.disconnect()
@@ -129,7 +127,6 @@ extension AppModel {
         pendingLaunchRoute = nil
         cellularLaunchState = .idle
         isCellularStartPresented = false
-        didLeaveForLocalDevVPN = false
     }
 
     func retryCellularLaunch() {
@@ -176,7 +173,6 @@ extension AppModel {
         pendingLaunchRoute = nil
         cellularLaunchState = .idle
         isCellularStartPresented = false
-        didLeaveForLocalDevVPN = false
     }
 
     func finishCellularLaunch() {
@@ -196,9 +192,9 @@ extension AppModel {
     private func startCellularPreflight(operationID: UUID) {
         cellularLaunchTask?.cancel()
         cellularLaunchTask = nil
-        refreshLocalDevVPNAvailability()
-        guard isLocalDevVPNInstalled else {
-            cellularLaunchState = .needsLocalDevVPN
+        refreshWireGuardTunnelState()
+        guard isWireGuardTunnelActive else {
+            cellularLaunchState = .needsWireGuard
             return
         }
         DiagnosticsLog.shared.record(
@@ -227,33 +223,25 @@ extension AppModel {
                 guard cellularLaunchOperationID == operationID else { return }
                 cellularLaunchState = .cachingSupportFiles("Finishing setup …")
                 guard cellularLaunchOperationID == operationID else { return }
-                cellularLaunchState = .openingLocalDevVPN
-                didLeaveForLocalDevVPN = false
-                let didOpen = await openLocalDevVPN()
+                cellularLaunchState = .startingTunnel
+                let didOpen = await startLoopbackTunnel()
                 try Task.checkCancellation()
 
                 guard cellularLaunchOperationID == operationID else { return }
                 cellularLaunchTask = nil
                 DiagnosticsLog.shared.record(
                     "guided",
-                    "localdevvpn open result",
+                    "wireguard tunnel check",
                     metadata: [
                         "operation": operationID.uuidString,
-                        "opened": String(didOpen),
+                        "active": String(didOpen),
                         "path": CellularPathMonitor.shared.diagnosticSummary
                     ]
                 )
                 if didOpen {
-                    localDevVPNDidReturn()
+                    tunnelDidStart()
                 } else {
-                    if isLocalDevVPNInstalled {
-                        failCellularLaunch(
-                            "LocalDevVPN could not be opened. Update it in the App Store and try again.",
-                            operationID: operationID
-                        )
-                    } else {
-                        cellularLaunchState = .needsLocalDevVPN
-                    }
+                    cellularLaunchState = .needsWireGuard
                 }
             } catch is CancellationError {
                 return
@@ -269,9 +257,15 @@ extension AppModel {
         }
     }
 
-    private func openLocalDevVPN() async -> Bool {
-        // The user switches WireGuard on themselves; we only start the proxy.
-        LoopbackProxy.start()
+    /// Starts the in-app em_proxy reflector and checks that the WireGuard
+    /// tunnel is up. WireGuard itself is switched on by the user.
+    private func startLoopbackTunnel() async -> Bool {
+        guard LoopbackProxy.start() else {
+            DiagnosticsLog.shared.record("guided", "loopback proxy failed to start")
+            return false
+        }
+        refreshWireGuardTunnelState()
+        return isWireGuardTunnelActive
     }
 
 

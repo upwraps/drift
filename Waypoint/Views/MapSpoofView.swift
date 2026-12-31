@@ -177,7 +177,7 @@ private struct HandoffDialogs: ViewModifier {
                 }
                 Button("Cancel", role: .cancel) {}
             } message: {
-                Text("LocalDevVPN must stay connected, with Airplane Mode ON and Wi-Fi OFF. Tap “Prepare switch”, wait until “Turn off Airplane Mode now” appears, then turn it off in Control Center. Keep Wi-Fi off.")
+                Text("The Drift tunnel in WireGuard must stay on, with Airplane Mode ON and Wi-Fi OFF. Tap “Prepare switch”, wait until “Turn off Airplane Mode now” appears, then turn it off in Control Center. Keep Wi-Fi off.")
             }
             .confirmationDialog(
                 "Resume location updates?",

@@ -19,23 +19,35 @@ extension CellularStartView {
     @ViewBuilder
     var actions: some View {
         switch model.cellularLaunchState {
-        case .needsLocalDevVPN:
+        case .needsWireGuard:
             VStack(spacing: 11) {
-                Link(destination: localDevVPNAppStoreURL) {
-                    Label("Install LocalDevVPN", systemImage: "arrow.down.app.fill")
+                Link(destination: WireGuardTunnel.appStoreURL) {
+                    Label("1. Get WireGuard", systemImage: "arrow.down.app.fill")
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.bordered)
+                .controlSize(.large)
+
+                ShareLink(item: WireGuardTunnel.configurationFileURL) {
+                    Label("2. Add Drift tunnel", systemImage: "square.and.arrow.up")
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.bordered)
+                .controlSize(.large)
+
+                Button {
+                    model.checkWireGuardTunnel(userConfirmed: true)
+                } label: {
+                    Label("3. It's on, continue", systemImage: "checkmark.shield.fill")
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.borderedProminent)
                 .controlSize(.large)
 
-                Button {
-                    model.checkLocalDevVPNInstallation()
-                } label: {
-                    Label("Check again", systemImage: "arrow.clockwise")
-                        .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.bordered)
-                .controlSize(.large)
+                Text("In the share sheet pick **WireGuard**, or **Save to Files** and import it in WireGuard with **+ → Create from file or archive**. Then switch the **Drift** tunnel on.")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
             }
 
         case .needsPairing:
@@ -97,8 +109,8 @@ extension CellularStartView {
                     .controlSize(.large)
                 }
 
-                Link(destination: localDevVPNAppStoreURL) {
-                    Label("LocalDevVPN in the App Store", systemImage: "arrow.up.forward.app")
+                ShareLink(item: WireGuardTunnel.configurationFileURL) {
+                    Label("Re-add Drift tunnel to WireGuard", systemImage: "square.and.arrow.up")
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.bordered)

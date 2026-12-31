@@ -2,18 +2,17 @@ import Foundation
 import UIKit
 
 extension AppModel {
-    func localDevVPNDidReturn() {
-        guard case .openingLocalDevVPN = cellularLaunchState,
+    func tunnelDidStart() {
+        guard case .startingTunnel = cellularLaunchState,
               let operationID = cellularLaunchOperationID else {
             return
         }
 
-        didLeaveForLocalDevVPN = false
         cellularLaunchTask?.cancel()
-        cellularLaunchState = .settlingLocalDevVPN
+        cellularLaunchState = .settlingTunnel
         DiagnosticsLog.shared.record(
             "guided",
-            "localdevvpn returned",
+            "wireguard tunnel ready",
             metadata: [
                 "operation": operationID.uuidString,
                 "path": CellularPathMonitor.shared.diagnosticSummary
@@ -115,7 +114,7 @@ extension AppModel {
                 await bridge.disconnect()
             }
             failCellularLaunch(
-                "Drift could not start. Check that LocalDevVPN and Developer Mode are on, then try again.\n\n\(error.localizedDescription)",
+                "Drift could not start. Check that the Drift tunnel is on in WireGuard and Developer Mode is on, then try again.\n\n\(error.localizedDescription)",
                 operationID: operationID
             )
         }

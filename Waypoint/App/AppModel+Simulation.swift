@@ -139,7 +139,7 @@ extension AppModel {
             invalidateConnectionReadiness()
             presentError(
                 title: "Real location not confirmed",
-                message: "The connection is gone. If the simulated location still shows, turn off LocalDevVPN or restart the iPhone.\n\n\(error.localizedDescription)"
+                message: "The connection is gone. If the simulated location still shows, turn off the Drift tunnel in WireGuard or restart the iPhone.\n\n\(error.localizedDescription)"
             )
         }
 
@@ -262,7 +262,7 @@ extension AppModel {
             if cellularLaunchOperationID == nil {
                 presentError(
                     title: "Cellular Handoff Failed",
-                    message: "The retained developer session stopped responding during mobile-data verification, so Waypoint could not confirm that the spoof is still active. Return to Wi-Fi, reconnect LocalDevVPN, and restart the spoof before trying again.\n\n\(error.localizedDescription)"
+                    message: "The retained developer session stopped responding during mobile-data verification, so Waypoint could not confirm that the spoof is still active. Return to Wi-Fi, turn the Drift tunnel back on in WireGuard, and restart the spoof before trying again.\n\n\(error.localizedDescription)"
                 )
             } else if case .handoff = cellularLaunchState {
                 cellularLaunchState = .failed(

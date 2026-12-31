@@ -3,7 +3,7 @@ import UIKit
 
 extension AppModel {
     func refreshLocalState() {
-        refreshLocalDevVPNAvailability()
+        refreshWireGuardTunnelState()
         refreshSideStoreAvailability()
         refreshDisconnectAlertSettings()
         pairingState = PairingFileStore.exists ? .ready : .required
@@ -12,7 +12,7 @@ extension AppModel {
             "local state refreshed",
             metadata: [
                 "pairing": String(PairingFileStore.exists),
-                "localdevvpn": String(isLocalDevVPNInstalled),
+                "wireguard": String(isWireGuardTunnelActive),
                 "path": CellularPathMonitor.shared.diagnosticSummary
             ]
         )
@@ -56,13 +56,19 @@ extension AppModel {
         }
     }
 
-    func checkLocalDevVPNInstallation() {
-        continueGuidedLaunchAfterLocalDevVPNIfNeeded()
+    /// `userConfirmed` lets people continue when iOS hides the tunnel from
+    /// detection; the connection attempt that follows is the real check.
+    func checkWireGuardTunnel(userConfirmed: Bool = false) {
+        if userConfirmed {
+            wireGuardConfirmedByUser = true
+        }
+        refreshWireGuardTunnelState()
+        continueGuidedLaunchAfterWireGuardIfNeeded()
     }
 
-    func refreshLocalDevVPNAvailability() {
-        // The tunnel is now WireGuard plus the built-in proxy; nothing to detect.
-        isLocalDevVPNInstalled = true
+    func refreshWireGuardTunnelState() {
+        LoopbackProxy.start()
+        isWireGuardTunnelActive = WireGuardTunnel.isActive || wireGuardConfirmedByUser
     }
 
     private func refreshSideStoreAvailability() {
@@ -78,16 +84,6 @@ extension AppModel {
         components.scheme = "sidestore"
         components.host = "pairing"
         components.queryItems = [URLQueryItem(name: "urlname", value: Self.pairingCallbackScheme)]
-        return components.url
-    }
-
-    func localDevVPNEnableURL() -> URL? {
-        var components = URLComponents()
-        components.scheme = "localdevvpn"
-        components.host = "enable"
-        components.queryItems = [
-            URLQueryItem(name: "scheme", value: Self.pairingCallbackScheme)
-        ]
         return components.url
     }
 
@@ -137,16 +133,12 @@ extension AppModel {
                 "path": CellularPathMonitor.shared.diagnosticSummary
             ]
         )
-        refreshLocalDevVPNAvailability()
+        refreshWireGuardTunnelState()
         refreshSideStoreAvailability()
         refreshDisconnectAlertSettings()
-        if isLocalDevVPNInstalled,
-           case .needsLocalDevVPN = cellularLaunchState {
-            continueGuidedLaunchAfterLocalDevVPNIfNeeded()
-        }
-        if case .openingLocalDevVPN = cellularLaunchState,
-           didLeaveForLocalDevVPN {
-            localDevVPNDidReturn()
+        if isWireGuardTunnelActive,
+           case .needsWireGuard = cellularLaunchState {
+            continueGuidedLaunchAfterWireGuardIfNeeded()
         }
         guard cellularLaunchOperationID == nil else { return }
         guard !cellularHandoffState.pausesLocationWrites else { return }
@@ -190,9 +182,6 @@ extension AppModel {
                 "path": CellularPathMonitor.shared.diagnosticSummary
             ]
         )
-        if case .openingLocalDevVPN = cellularLaunchState {
-            didLeaveForLocalDevVPN = true
-        }
     }
 }
 

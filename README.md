@@ -4,7 +4,7 @@
 
 <p align="center">
   Change your iPhone's GPS location <b>on the iPhone itself</b>, with no jailbreak, no cable and no subscription.<br>
-  <a href="https://github.com/Leo3ing/drift/releases/latest"><b>⬇ Download</b></a> ·
+  <a href="https://github.com/compkrx/drift/releases/latest"><b>⬇ Download</b></a> ·
   <a href="docs/INSTALL.md">Install guide</a> ·
   <a href="README.de.md">Deutsch</a>
 </p>
@@ -29,12 +29,12 @@
 | iPhone | iOS **17.4 or newer** (tested on iOS 26) |
 | Computer | Windows PC, needed **once** to install (and every 7 days with a free Apple ID) |
 | Apple ID | A free Apple ID that can be used for development (see [FAQ](docs/INSTALL.md#faq)) |
-| On the iPhone | [LocalDevVPN](https://apps.apple.com/app/id6755608044) (free, App Store), Developer Mode |
+| On the iPhone | [WireGuard](https://apps.apple.com/app/wireguard/id1441195209) (free, App Store), Developer Mode |
 | App language | English |
 
 ## Quick install (Windows)
 
-1. Download **`Drift-Installer.zip`** from the [latest release](https://github.com/Leo3ing/drift/releases/latest) and unzip it.
+1. Download **`Drift-Installer.zip`** from the [latest release](https://github.com/compkrx/drift/releases/latest) and unzip it.
 2. Double-click **`Install Drift.bat`**. It checks the Apple driver, installs [iloader](https://iloader.app) if needed and downloads the latest `Drift.ipa`.
 3. In iloader: sign in → **Import IPA** → choose `Drift.ipa`.
 4. Open Drift on your iPhone and follow the setup assistant.
@@ -44,15 +44,26 @@ Full step-by-step guide: **[docs/INSTALL.md](docs/INSTALL.md)**
 ## How it works
 
 iOS has a built-in developer feature for simulating locations (the same one Xcode uses).
-Drift talks to it **on the device** through a local loopback VPN (LocalDevVPN) and a pairing
-record for your own iPhone, using the open-source [idevice](https://github.com/jkcoxson/idevice) library.
-Nothing is sent to any server. Your pairing record stays on your iPhone.
+Drift talks to it **on the device** through a loopback tunnel and a pairing record for your own
+iPhone, using the open-source [idevice](https://github.com/jkcoxson/idevice) library.
+
+The tunnel runs in the official **WireGuard** app. Its only peer is
+[em_proxy](https://github.com/SideStore/em_proxy), a tiny WireGuard endpoint built into Drift at
+`127.0.0.1:51820` that reflects every packet back to the iPhone. That makes the phone reachable at
+`10.7.0.1`, exactly like a Mac running Xcode would see it. The tunnel never leaves the device and
+nothing is sent to any server. Your pairing record stays on your iPhone.
+
+> **LocalDevVPN was removed from the App Store.** Drift 1.3 replaces it with WireGuard. If you used an
+> older version, install WireGuard, add the Drift tunnel from the setup assistant, and you can delete
+> LocalDevVPN.
 
 ## Building
 
 Every push to `main` builds an unsigned IPA on GitHub Actions (macOS runner), see
 [`.github/workflows/build-ipa.yml`](.github/workflows/build-ipa.yml). To publish a release, push a commit whose
 message starts with `release:` or run the workflow manually with *publish_release*.
+The workflow builds `em_proxy` from source (`scripts/fetch-emproxy.sh`), so the runner needs Rust with the
+`aarch64-apple-ios` target.
 
 ## Disclaimer
 
@@ -63,4 +74,5 @@ responsibly and at your own risk. Respect the terms of the apps you use.
 
 Drift is a modified fork of [Waypoint](https://github.com/ykondury/WaypointApp) and, like the original,
 is licensed under the **GNU AGPL-3.0** (see [LICENSE](LICENSE)). Device communication by
-[idevice](https://github.com/jkcoxson/idevice). See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+[idevice](https://github.com/jkcoxson/idevice), loopback tunnel by
+[em_proxy](https://github.com/SideStore/em_proxy). See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

@@ -3,7 +3,7 @@ import Foundation
 import IDevice
 
 final class DeviceBridge: @unchecked Sendable {
-    static let localDevVPNAddress = "10.7.0.1"
+    static let tunnelDeviceAddress = "10.7.0.1"
     static let remotePairingPort: UInt16 = 49_152
 
     private let queue = DispatchQueue(label: "app.waypoint.device-bridge", qos: .userInitiated)

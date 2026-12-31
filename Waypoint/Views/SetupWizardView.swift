@@ -2,15 +2,13 @@ import SwiftUI
 import UIKit
 import UniformTypeIdentifiers
 
-/// First-run assistant: walks through Developer Mode, LocalDevVPN and the pairing file in German.
+/// First-run assistant: walks through Developer Mode, the WireGuard tunnel and the pairing file.
 struct SetupWizardView: View {
     @EnvironmentObject private var model: AppModel
     @AppStorage("drift.onboardingDone") private var onboardingDone = false
     @AppStorage("drift.devModeConfirmed") private var devModeConfirmed = false
     @State private var step: WizardStep = .welcome
     @State private var isChoosingPairingFile = false
-
-    private let localDevVPNAppStoreURL = URL(string: "https://apps.apple.com/app/id6755608044")!
 
     private let pairingTypes: [UTType] = [
         UTType(filenameExtension: "mobiledevicepairing", conformingTo: .data)!,
@@ -136,7 +134,7 @@ struct SetupWizardView: View {
         case .welcome:
             VStack(alignment: .leading, spacing: 12) {
                 bullet("1", "Turn on Developer Mode on the iPhone")
-                bullet("2", "Get the free app LocalDevVPN")
+                bullet("2", "Add the Drift tunnel to WireGuard")
                 bullet("3", "Get the pairing file")
             }
             .padding(18)
@@ -161,39 +159,14 @@ struct SetupWizardView: View {
                 .buttonStyle(GlassButtonStyle(tint: devModeConfirmed ? Theme.live : .white))
             }
 
-        case .localDevVPN:
-            VStack(spacing: 12) {
-                statusRow(
-                    done: model.isLocalDevVPNInstalled,
-                    doneText: "LocalDevVPN is installed",
-                    todoText: "LocalDevVPN is still missing"
+        case .wireGuard:
+            WizardWireGuardStep(
+                statusRow: statusRow(
+                    done: model.isWireGuardTunnelActive,
+                    doneText: "The Drift tunnel is on",
+                    todoText: "The Drift tunnel is not on yet"
                 )
-                if !model.isLocalDevVPNInstalled {
-                    Link(destination: localDevVPNAppStoreURL) {
-                        Label("Get it from the App Store (free)", systemImage: "arrow.down.app.fill")
-                    }
-                    .buttonStyle(GradientButtonStyle())
-                    Button {
-                        model.refreshLocalDevVPNAvailability()
-                    } label: {
-                        Label("Check again", systemImage: "arrow.clockwise")
-                    }
-                    .buttonStyle(GlassButtonStyle())
-                } else {
-                    Button {
-                        if let url = model.localDevVPNEnableURL() {
-                            UIApplication.shared.open(url)
-                        }
-                    } label: {
-                        Label("Open once & allow VPN", systemImage: "network.badge.shield.half.filled")
-                    }
-                    .buttonStyle(GlassButtonStyle())
-                    Text("When iOS asks to add VPN configurations, tap **Allow**. After that, Drift always turns on LocalDevVPN by itself. You never have to open that app again.")
-                        .font(.footnote)
-                        .foregroundStyle(Theme.secondaryText)
-                        .multilineTextAlignment(.center)
-                }
-            }
+            )
 
         case .pairing:
             VStack(spacing: 12) {
@@ -283,7 +256,7 @@ struct SetupWizardView: View {
         switch step {
         case .welcome, .done: return true
         case .developerMode: return devModeConfirmed
-        case .localDevVPN: return model.isLocalDevVPNInstalled
+        case .wireGuard: return model.isWireGuardTunnelActive
         case .pairing: return model.pairingState.isReady
         }
     }
@@ -292,7 +265,7 @@ struct SetupWizardView: View {
         switch step {
         case .welcome, .done: return true
         case .developerMode: return devModeConfirmed
-        case .localDevVPN: return model.isLocalDevVPNInstalled
+        case .wireGuard: return model.isWireGuardTunnelActive
         case .pairing: return model.pairingState.isReady
         }
     }
@@ -309,13 +282,13 @@ struct SetupWizardView: View {
 }
 
 enum WizardStep: Int, CaseIterable {
-    case welcome, developerMode, localDevVPN, pairing, done
+    case welcome, developerMode, wireGuard, pairing, done
 
     var symbol: String {
         switch self {
         case .welcome: return "sparkles"
         case .developerMode: return "hammer.fill"
-        case .localDevVPN: return "network.badge.shield.half.filled"
+        case .wireGuard: return "network.badge.shield.half.filled"
         case .pairing: return "key.fill"
         case .done: return "checkmark.seal.fill"
         }
@@ -325,7 +298,7 @@ enum WizardStep: Int, CaseIterable {
         switch self {
         case .welcome: return "Welcome to Drift"
         case .developerMode: return "Developer Mode"
-        case .localDevVPN: return "LocalDevVPN"
+        case .wireGuard: return "WireGuard"
         case .pairing: return "Pairing file"
         case .done: return "All set!"
         }
@@ -337,8 +310,8 @@ enum WizardStep: Int, CaseIterable {
             return "Set it up once, then go anywhere in the world with one tap. Takes about 2 minutes."
         case .developerMode:
             return "Developer Mode must be on so Drift can change your location."
-        case .localDevVPN:
-            return "A small free app that Drift uses to talk to your iPhone. You only have to install it."
+        case .wireGuard:
+            return "Drift talks to your iPhone through a WireGuard tunnel that never leaves the phone. Set it up once in the free WireGuard app."
         case .pairing:
             return "A digital key that allows Drift to control your iPhone. Needed only once."
         case .done:

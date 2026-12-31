@@ -16,7 +16,7 @@ enum DeviceBridgeError: LocalizedError, Sendable {
         case .ffi(let code, let message):
             return "\(message) (Error \(code))"
         case .locationWriteTimedOut(let seconds):
-            return "The iPhone did not respond after \(seconds) seconds. Reconnect LocalDevVPN on Wi-Fi and start again."
+            return "The iPhone did not respond after \(seconds) seconds. Turn the Drift tunnel off and on again in WireGuard, then start again."
         case .message(let message):
             return message
         }

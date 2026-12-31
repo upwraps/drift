@@ -10,8 +10,6 @@ struct CellularStartView: View {
     @State var isSideStoreConfirmationPresented = false
     @State private var successDismissTask: Task<Void, Never>?
 
-    let localDevVPNAppStoreURL = URL(string: "https://apps.apple.com/app/id6755608044")!
-
     private let pairingTypes: [UTType] = [
         UTType(filenameExtension: "mobiledevicepairing", conformingTo: .data)!,
         UTType(filenameExtension: "mobiledevicepair", conformingTo: .data)!,

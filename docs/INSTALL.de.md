@@ -9,7 +9,7 @@ Alles andere passiert am iPhone.
 
 ### Weg A: Installer (empfohlen)
 
-1. **`Drift-Installer.zip`** aus dem [neuesten Release](https://github.com/Leo3ing/drift/releases/latest) laden.
+1. **`Drift-Installer.zip`** aus dem [neuesten Release](https://github.com/compkrx/drift/releases/latest) laden.
 2. Entpacken und **`Install Drift.bat`** doppelklicken.
 3. Der Installer:
    - prüft den Apple-Treiber (fehlt er, öffnet sich der iTunes-Download, nimm **iTunes von apple.com**, nicht aus dem Microsoft Store)
@@ -20,7 +20,7 @@ Alles andere passiert am iPhone.
 ### Weg B: von Hand
 
 1. [iTunes für Windows](https://www.apple.com/itunes/download/win64) und [iloader](https://iloader.app) installieren.
-2. `Drift.ipa` aus dem [neuesten Release](https://github.com/Leo3ing/drift/releases/latest) laden.
+2. `Drift.ipa` aus dem [neuesten Release](https://github.com/compkrx/drift/releases/latest) laden.
 
 ### Dann in iloader
 
@@ -34,7 +34,9 @@ Alles andere passiert am iPhone.
 1. Falls Drift nicht startet: **Einstellungen → Allgemein → VPN & Geräteverwaltung** → deine Apple-ID → **Vertrauen**.
 2. **Drift öffnen.** Der Einrichtungs-Assistent führt dich durch:
    - **Entwicklermodus**: *Einstellungen → Datenschutz & Sicherheit → Entwicklermodus* → an, neu starten, **Aktivieren** tippen
-   - **LocalDevVPN**: aus dem App Store laden, über den Knopf in Drift einmal öffnen und das VPN erlauben. Danach schaltet Drift es selbst an.
+   - **WireGuard**: [WireGuard](https://apps.apple.com/app/wireguard/id1441195209) aus dem App Store laden, dann in Drift auf **Add Drift tunnel** tippen.
+     Im Teilen-Menü **WireGuard** wählen (oder **In Dateien sichern**, dann in WireGuard **+ → Aus Datei oder Archiv erstellen**),
+     bei der VPN-Abfrage **Erlauben** tippen und den Tunnel **Drift** einschalten.
    - **Pairing-Datei**: **Get from SideStore** (falls SideStore installiert ist) oder Datei importieren (siehe FAQ)
 3. Fertig! Ort wählen → **Teleport**. Der rote Knopf **Stop spoofing** holt dein echtes GPS zurück.
 
@@ -44,9 +46,19 @@ Alles andere passiert am iPhone.
 Am einfachsten startest du im WLAN. Ohne WLAN zeigt Drift *Start on mobile data* und führt dich durch einen
 kurzen Flugmodus-Trick.
 
-**Warum ist LocalDevVPN eine eigene App?**
+**Warum ist WireGuard eine eigene App?**
 Apps mit eigenem VPN brauchen eine Sonderberechtigung, die Apple nur mit bezahltem Entwickler-Account vergibt.
-LocalDevVPN ist gratis, und Drift schaltet es automatisch an.
+WireGuard ist gratis im App Store. Die Gegenstelle des Tunnels steckt in Drift selbst (ein winziger Loopback-Endpunkt),
+der Tunnel verlässt dein iPhone also nie und es ist kein Server beteiligt.
+
+**Ich hatte vorher LocalDevVPN. Was jetzt?**
+LocalDevVPN wurde aus dem App Store entfernt, ältere Drift-Versionen können sich deshalb nicht mehr verbinden.
+Drift aktualisieren, WireGuard installieren und den Drift-Tunnel hinzufügen (Assistent oder
+*Settings → Add Drift tunnel to WireGuard*). LocalDevVPN kannst du löschen.
+
+**Drift sagt, der Tunnel ist aus, obwohl er an ist.**
+iOS verrät Apps nicht immer, welches VPN läuft. Tippe auf **It's on, continue**. Klappt die Verbindung dann nicht,
+den Drift-Tunnel in WireGuard aus- und wieder einschalten und nochmal versuchen.
 
 **Nach 7 Tagen startet die App nicht mehr.**
 Mit kostenloser Apple-ID laufen selbst installierte Apps 7 Tage. Installer nochmal starten (oder *Import IPA* in iloader).
@@ -61,4 +73,4 @@ Per USB mit [idevice_pair](https://github.com/jkcoxson/idevice_pair) erstellen (
 in die Dateien-App legen und im Assistenten importieren. Behandle die Datei wie ein Passwort und teile sie nie.
 
 **Der Standort springt zurück.**
-Drift im Hintergrund laufen lassen (nicht wegwischen) und LocalDevVPN verbunden lassen.
+Drift im Hintergrund laufen lassen (nicht wegwischen) und den Drift-Tunnel in WireGuard eingeschaltet lassen.

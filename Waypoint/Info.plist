@@ -77,11 +77,10 @@
 	<true/>
 	<key>LSApplicationQueriesSchemes</key>
 	<array>
-		<string>localdevvpn</string>
 		<string>sidestore</string>
 	</array>
 	<key>NSLocalNetworkUsageDescription</key>
-	<string>Waypoint connects to this iPhone through LocalDevVPN to use Apple's developer location-simulation service.</string>
+	<string>Drift connects to this iPhone through its WireGuard tunnel to use Apple's developer location-simulation service.</string>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
 	<string>Drift uses low-accuracy location activity in the background to keep the connection alive when you switch apps.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>

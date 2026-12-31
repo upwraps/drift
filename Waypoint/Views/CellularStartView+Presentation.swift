@@ -34,12 +34,12 @@ extension CellularStartView {
                 showsActivity: true
             )
 
-        case .needsLocalDevVPN:
+        case .needsWireGuard:
             return StepPresentation(
                 symbol: "network.badge.shield.half.filled",
                 color: .blue,
-                title: "Install LocalDevVPN",
-                message: "Drift needs the free app LocalDevVPN to talk to your iPhone. Install it and come back. Drift continues automatically.",
+                title: "Turn on WireGuard",
+                message: "Drift talks to your iPhone through a WireGuard tunnel. Get the free WireGuard app, add the Drift tunnel and switch it on. Drift continues when you come back.",
                 showsActivity: false
             )
 
@@ -63,20 +63,20 @@ extension CellularStartView {
                 showsActivity: true
             )
 
-        case .openingLocalDevVPN:
+        case .startingTunnel:
             return StepPresentation(
                 symbol: "network.badge.shield.half.filled",
                 color: .blue,
-                title: "Turning on LocalDevVPN",
-                message: "Drift returns automatically once the VPN is running.",
+                title: "Starting the tunnel",
+                message: "Drift is checking the WireGuard tunnel.",
                 showsActivity: true
             )
 
-        case .settlingLocalDevVPN:
+        case .settlingTunnel:
             return StepPresentation(
                 symbol: "network.badge.shield.half.filled",
                 color: .blue,
-                title: "Waiting for LocalDevVPN",
+                title: "Waiting for WireGuard",
                 message: model.isLaunchingOnWiFi
                     ? "Keep Wi-Fi connected a little longer."
                     : "Keep mobile data on a little longer.",
@@ -192,8 +192,8 @@ extension CellularStartView {
 
     var progressIndex: Int {
         switch model.cellularLaunchState {
-        case .idle, .needsLocalDevVPN, .needsPairing, .cachingSupportFiles, .openingLocalDevVPN,
-             .settlingLocalDevVPN:
+        case .idle, .needsWireGuard, .needsPairing, .cachingSupportFiles, .startingTunnel,
+             .settlingTunnel:
             return 0
         case .waitingForAirplaneMode, .preparingDevice, .startingSpoof:
             return 1

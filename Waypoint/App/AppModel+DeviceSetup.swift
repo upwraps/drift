@@ -56,7 +56,7 @@ extension AppModel {
         pairingState = .ready
         tunnelState = .checking
         developerImageState = .required
-        preparationMessage = "Connecting through LocalDevVPN …"
+        preparationMessage = "Connecting through WireGuard …"
 
         try await bridge.connect(pairingFile: PairingFileStore.fileURL)
         try Task.checkCancellation()

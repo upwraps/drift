@@ -9,7 +9,7 @@ enum PhysicalConnectionKind: Equatable, Sendable {
     case wifi
 }
 
-/// Observes a real cellular path independently of LocalDevVPN. The handoff
+/// Observes a real cellular path independently of the WireGuard tunnel. The handoff
 /// must not report success merely because its retained local socket still works
 /// in Airplane Mode or because Wi-Fi reconnected behind the scenes.
 final class CellularPathMonitor: ObservableObject, @unchecked Sendable {

@@ -32,7 +32,7 @@ extension AppModel {
                   url.query == nil else {
                 return
             }
-            localDevVPNDidReturn()
+            checkWireGuardTunnel()
             return
         }
 

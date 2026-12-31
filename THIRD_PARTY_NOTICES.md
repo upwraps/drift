@@ -36,6 +36,17 @@ reproduced here:
 > OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 > SOFTWARE.
 
+## em_proxy
+
+Drift links a static library built from
+[`SideStore/em_proxy`](https://github.com/SideStore/em_proxy) at commit
+`6e117e140ca7cff4ff106bdefa18147552a0e592` (see `scripts/fetch-emproxy.sh`).
+It is the loopback WireGuard peer that the WireGuard app connects to, and it
+replaces the former LocalDevVPN dependency. The WireGuard client keys in
+`Waypoint/Services/WireGuardTunnel.swift` are the fixed keys that ship with
+em_proxy. em_proxy is distributed under the GNU AGPL-3.0, the same license as
+Drift.
+
 ## Personalized Developer Disk Image files
 
 At setup time, Waypoint downloads the current personalized developer image,

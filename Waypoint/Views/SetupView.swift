@@ -9,8 +9,6 @@ struct SetupView: View {
     @State private var isSideStoreConfirmationPresented = false
     @State private var diagnosticsCopied = false
 
-    private let localDevVPNAppStoreURL = URL(string: "https://apps.apple.com/app/id6755608044")!
-
     private let pairingTypes: [UTType] = [
         UTType(filenameExtension: "mobiledevicepairing", conformingTo: .data)!,
         UTType(filenameExtension: "mobiledevicepair", conformingTo: .data)!,
@@ -28,9 +26,9 @@ struct SetupView: View {
                     state: model.pairingState
                 )
                 setupRow(
-                    title: "LocalDevVPN",
+                    title: "WireGuard tunnel",
                     detail: tunnelDetail,
-                    state: localDevVPNState
+                    state: wireGuardState
                 )
                 setupRow(
                     title: "Developer support",
@@ -76,10 +74,12 @@ struct SetupView: View {
                     Label("Open setup assistant", systemImage: "wand.and.stars")
                 }
 
-                if !model.isLocalDevVPNInstalled {
-                    Link(destination: localDevVPNAppStoreURL) {
-                        Label("Install LocalDevVPN", systemImage: "arrow.down.app.fill")
-                    }
+                Link(destination: WireGuardTunnel.appStoreURL) {
+                    Label("Get WireGuard", systemImage: "arrow.down.app.fill")
+                }
+
+                ShareLink(item: WireGuardTunnel.configurationFileURL) {
+                    Label("Add Drift tunnel to WireGuard", systemImage: "square.and.arrow.up")
                 }
             } header: {
                 Text("Setup")
@@ -197,11 +197,11 @@ struct SetupView: View {
     }
 
     private var tunnelDetail: String {
-        detail(for: localDevVPNState, ready: "Connected", required: "Ready to connect")
+        detail(for: wireGuardState, ready: "Connected", required: "Ready to connect")
     }
 
-    private var localDevVPNState: SetupCheckState {
-        model.isLocalDevVPNInstalled ? model.tunnelState : .failed("Not installed")
+    private var wireGuardState: SetupCheckState {
+        model.isWireGuardTunnelActive ? model.tunnelState : .failed("Not detected. Turn on the Drift tunnel in WireGuard.")
     }
 
     private var developerImageDetail: String {
