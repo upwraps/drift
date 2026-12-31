@@ -4,7 +4,7 @@
 
 <p align="center">
   Change your iPhone's GPS location <b>on the iPhone itself</b>, with no jailbreak, no cable and no subscription.<br>
-  <a href="https://github.com/compkrx/drift/releases/latest"><b>⬇ Download</b></a> ·
+  <a href="https://github.com/upwrapss/drift/releases/latest"><b>⬇ Download</b></a> ·
   <a href="docs/INSTALL.md">Install guide</a> ·
   <a href="README.de.md">Deutsch</a>
 </p>
@@ -34,7 +34,7 @@
 
 ## Quick install (Windows)
 
-1. Download **`Drift-Installer.zip`** from the [latest release](https://github.com/compkrx/drift/releases/latest) and unzip it.
+1. Download **`Drift-Installer.zip`** from the [latest release](https://github.com/upwrapss/drift/releases/latest) and unzip it.
 2. Double-click **`Install Drift.bat`**. It checks the Apple driver, installs [iloader](https://iloader.app) if needed and downloads the latest `Drift.ipa`.
 3. In iloader: sign in → **Import IPA** → choose `Drift.ipa`.
 4. Open Drift on your iPhone and follow the setup assistant.
