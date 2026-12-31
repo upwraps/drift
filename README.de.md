@@ -4,7 +4,7 @@
 
 <p align="center">
   Ändere den GPS-Standort deines iPhones <b>direkt am iPhone</b>, ohne Jailbreak, ohne Kabel und ohne Abo.<br>
-  <a href="https://github.com/upwrapss/drift/releases/latest"><b>⬇ Download</b></a> ·
+  <a href="https://github.com/upwraps/drift/releases/latest"><b>⬇ Download</b></a> ·
   <a href="docs/INSTALL.de.md">Anleitung</a> ·
   <a href="README.md">English</a>
 </p>
@@ -24,7 +24,7 @@
 
 ## Schnell installieren (Windows)
 
-1. **`Drift-Installer.zip`** aus dem [neuesten Release](https://github.com/upwrapss/drift/releases/latest) laden und entpacken.
+1. **`Drift-Installer.zip`** aus dem [neuesten Release](https://github.com/upwraps/drift/releases/latest) laden und entpacken.
 2. Doppelklick auf **`Install Drift.bat`**.
 3. In iloader: anmelden → **Import IPA** → `Drift.ipa` auswählen.
 4. Drift am iPhone öffnen und dem Assistenten folgen.

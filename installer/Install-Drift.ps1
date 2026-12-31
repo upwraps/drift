@@ -21,7 +21,7 @@ param(
 $ErrorActionPreference = 'Stop'
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 
-$Repo        = 'upwrapss/drift'
+$Repo        = 'upwraps/drift'
 $IpaUrl      = "https://github.com/$Repo/releases/latest/download/Drift.ipa"
 $ILoaderUrl  = 'https://github.com/nab138/iloader/releases/latest/download/iloader-windows-x64.msi'
 $ITunesUrl   = 'https://www.apple.com/itunes/download/win64'

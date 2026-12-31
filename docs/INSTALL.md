@@ -9,7 +9,7 @@ Everything else happens on the iPhone.
 
 ### Option A: installer (recommended)
 
-1. Download **`Drift-Installer.zip`** from the [latest release](https://github.com/upwrapss/drift/releases/latest).
+1. Download **`Drift-Installer.zip`** from the [latest release](https://github.com/upwraps/drift/releases/latest).
 2. Unzip it and double-click **`Install Drift.bat`**.
 3. The installer:
    - checks the Apple device driver (if missing, it opens the iTunes download, so install **iTunes from apple.com**, not from the Microsoft Store)
@@ -20,7 +20,7 @@ Everything else happens on the iPhone.
 ### Option B: manual
 
 1. Install [iTunes for Windows](https://www.apple.com/itunes/download/win64) and [iloader](https://iloader.app).
-2. Download `Drift.ipa` from the [latest release](https://github.com/upwrapss/drift/releases/latest).
+2. Download `Drift.ipa` from the [latest release](https://github.com/upwraps/drift/releases/latest).
 
 ### Then, in iloader
 
